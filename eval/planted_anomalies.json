@@ -1,0 +1,359 @@
+{
+  "seed": 20260821,
+  "row_count": 250000,
+  "date_range": {
+    "start": "2025-08-01",
+    "end": "2026-07-31"
+  },
+  "timezone": "UTC+05:30",
+  "overall_failure_rate": 0.06394,
+  "status_counts": {
+    "SUCCESS": 231302,
+    "FAILED": 15985,
+    "PENDING": 1825,
+    "REVERSED": 888
+  },
+  "rail_counts": {
+    "UPI": 154529,
+    "CARD": 50328,
+    "IMPS": 25057,
+    "NEFT": 15085,
+    "RTGS": 5001
+  },
+  "incidents": [
+    {
+      "name": "upi_u30_july_2026_spike",
+      "rail": "UPI",
+      "response_code": "U30",
+      "window_start": "2026-07-08",
+      "window_end": "2026-07-14",
+      "description": "Simulated remitter-bank outage: UPI debit failures (U30) rise sharply for one week in July 2026.",
+      "incident_month": "2026-07",
+      "prior_month": "2026-06",
+      "count_in_incident_month": 399,
+      "count_in_prior_month": 111,
+      "rank_among_failure_codes_in_month": 1,
+      "rank_among_all_rails_in_month": 1,
+      "rail_failure_rate_incident_month": 0.07346,
+      "rail_failure_rate_prior_month": 0.05487
+    },
+    {
+      "name": "card_91_june_2026_elevated",
+      "rail": "CARD",
+      "response_code": "91",
+      "window_start": "2026-06-03",
+      "window_end": "2026-06-09",
+      "description": "Simulated issuer or switch outage: card response code 91 is sharply elevated for one week in June 2026.",
+      "incident_month": "2026-06",
+      "prior_month": "2026-05",
+      "count_in_incident_month": 169,
+      "count_in_prior_month": 20,
+      "rank_among_failure_codes_in_month": 1,
+      "rank_among_all_rails_in_month": 2,
+      "rail_failure_rate_incident_month": 0.12093,
+      "rail_failure_rate_prior_month": 0.1004
+    }
+  ],
+  "monthly_failure_rate_by_rail": [
+    {
+      "month": "2025-08",
+      "rail": "CARD",
+      "is_failed": 0.0973
+    },
+    {
+      "month": "2025-08",
+      "rail": "IMPS",
+      "is_failed": 0.05786
+    },
+    {
+      "month": "2025-08",
+      "rail": "NEFT",
+      "is_failed": 0.02391
+    },
+    {
+      "month": "2025-08",
+      "rail": "RTGS",
+      "is_failed": 0.01425
+    },
+    {
+      "month": "2025-08",
+      "rail": "UPI",
+      "is_failed": 0.05711
+    },
+    {
+      "month": "2025-09",
+      "rail": "CARD",
+      "is_failed": 0.09579
+    },
+    {
+      "month": "2025-09",
+      "rail": "IMPS",
+      "is_failed": 0.06266
+    },
+    {
+      "month": "2025-09",
+      "rail": "NEFT",
+      "is_failed": 0.0202
+    },
+    {
+      "month": "2025-09",
+      "rail": "RTGS",
+      "is_failed": 0.01272
+    },
+    {
+      "month": "2025-09",
+      "rail": "UPI",
+      "is_failed": 0.05914
+    },
+    {
+      "month": "2025-10",
+      "rail": "CARD",
+      "is_failed": 0.10712
+    },
+    {
+      "month": "2025-10",
+      "rail": "IMPS",
+      "is_failed": 0.06492
+    },
+    {
+      "month": "2025-10",
+      "rail": "NEFT",
+      "is_failed": 0.02206
+    },
+    {
+      "month": "2025-10",
+      "rail": "RTGS",
+      "is_failed": 0.01005
+    },
+    {
+      "month": "2025-10",
+      "rail": "UPI",
+      "is_failed": 0.05158
+    },
+    {
+      "month": "2025-11",
+      "rail": "CARD",
+      "is_failed": 0.10155
+    },
+    {
+      "month": "2025-11",
+      "rail": "IMPS",
+      "is_failed": 0.06947
+    },
+    {
+      "month": "2025-11",
+      "rail": "NEFT",
+      "is_failed": 0.02656
+    },
+    {
+      "month": "2025-11",
+      "rail": "RTGS",
+      "is_failed": 0.01235
+    },
+    {
+      "month": "2025-11",
+      "rail": "UPI",
+      "is_failed": 0.05447
+    },
+    {
+      "month": "2025-12",
+      "rail": "CARD",
+      "is_failed": 0.09823
+    },
+    {
+      "month": "2025-12",
+      "rail": "IMPS",
+      "is_failed": 0.06165
+    },
+    {
+      "month": "2025-12",
+      "rail": "NEFT",
+      "is_failed": 0.02576
+    },
+    {
+      "month": "2025-12",
+      "rail": "RTGS",
+      "is_failed": 0.02233
+    },
+    {
+      "month": "2025-12",
+      "rail": "UPI",
+      "is_failed": 0.05419
+    },
+    {
+      "month": "2026-01",
+      "rail": "CARD",
+      "is_failed": 0.09872
+    },
+    {
+      "month": "2026-01",
+      "rail": "IMPS",
+      "is_failed": 0.06995
+    },
+    {
+      "month": "2026-01",
+      "rail": "NEFT",
+      "is_failed": 0.02617
+    },
+    {
+      "month": "2026-01",
+      "rail": "RTGS",
+      "is_failed": 0.01493
+    },
+    {
+      "month": "2026-01",
+      "rail": "UPI",
+      "is_failed": 0.05532
+    },
+    {
+      "month": "2026-02",
+      "rail": "CARD",
+      "is_failed": 0.09796
+    },
+    {
+      "month": "2026-02",
+      "rail": "IMPS",
+      "is_failed": 0.06218
+    },
+    {
+      "month": "2026-02",
+      "rail": "NEFT",
+      "is_failed": 0.02636
+    },
+    {
+      "month": "2026-02",
+      "rail": "RTGS",
+      "is_failed": 0.00752
+    },
+    {
+      "month": "2026-02",
+      "rail": "UPI",
+      "is_failed": 0.05629
+    },
+    {
+      "month": "2026-03",
+      "rail": "CARD",
+      "is_failed": 0.10534
+    },
+    {
+      "month": "2026-03",
+      "rail": "IMPS",
+      "is_failed": 0.06487
+    },
+    {
+      "month": "2026-03",
+      "rail": "NEFT",
+      "is_failed": 0.03987
+    },
+    {
+      "month": "2026-03",
+      "rail": "RTGS",
+      "is_failed": 0.01
+    },
+    {
+      "month": "2026-03",
+      "rail": "UPI",
+      "is_failed": 0.05348
+    },
+    {
+      "month": "2026-04",
+      "rail": "CARD",
+      "is_failed": 0.09705
+    },
+    {
+      "month": "2026-04",
+      "rail": "IMPS",
+      "is_failed": 0.0679
+    },
+    {
+      "month": "2026-04",
+      "rail": "NEFT",
+      "is_failed": 0.02813
+    },
+    {
+      "month": "2026-04",
+      "rail": "RTGS",
+      "is_failed": 0.01609
+    },
+    {
+      "month": "2026-04",
+      "rail": "UPI",
+      "is_failed": 0.05407
+    },
+    {
+      "month": "2026-05",
+      "rail": "CARD",
+      "is_failed": 0.1004
+    },
+    {
+      "month": "2026-05",
+      "rail": "IMPS",
+      "is_failed": 0.06129
+    },
+    {
+      "month": "2026-05",
+      "rail": "NEFT",
+      "is_failed": 0.03869
+    },
+    {
+      "month": "2026-05",
+      "rail": "RTGS",
+      "is_failed": 0.01944
+    },
+    {
+      "month": "2026-05",
+      "rail": "UPI",
+      "is_failed": 0.05458
+    },
+    {
+      "month": "2026-06",
+      "rail": "CARD",
+      "is_failed": 0.12093
+    },
+    {
+      "month": "2026-06",
+      "rail": "IMPS",
+      "is_failed": 0.06872
+    },
+    {
+      "month": "2026-06",
+      "rail": "NEFT",
+      "is_failed": 0.0347
+    },
+    {
+      "month": "2026-06",
+      "rail": "RTGS",
+      "is_failed": 0.01382
+    },
+    {
+      "month": "2026-06",
+      "rail": "UPI",
+      "is_failed": 0.05487
+    },
+    {
+      "month": "2026-07",
+      "rail": "CARD",
+      "is_failed": 0.09345
+    },
+    {
+      "month": "2026-07",
+      "rail": "IMPS",
+      "is_failed": 0.07118
+    },
+    {
+      "month": "2026-07",
+      "rail": "NEFT",
+      "is_failed": 0.02548
+    },
+    {
+      "month": "2026-07",
+      "rail": "RTGS",
+      "is_failed": 0.02009
+    },
+    {
+      "month": "2026-07",
+      "rail": "UPI",
+      "is_failed": 0.07346
+    }
+  ]
+}
