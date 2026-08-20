@@ -2,6 +2,15 @@
 
 TRUNCATE and COPY run in one transaction, so a constraint violation
 leaves the previous contents intact rather than an empty table.
+
+Order matters. The composite foreign key means every (rail, response_code)
+pair must already exist in response_codes, so the correct sequence is:
+
+    1. ./scripts/apply_sql.sh sql/002_seed_response_codes.sql
+    2. python scripts/generate_transactions.py
+    3. python scripts/load_transactions.py
+
+Loading before seeding a newly introduced code aborts the whole load.
 """
 
 import sys

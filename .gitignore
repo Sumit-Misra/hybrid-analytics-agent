@@ -28,3 +28,6 @@ docker/pgdata/
 
 # Evaluation output
 eval/results/
+
+# Extracted text (regenerated from data/raw by scripts/extract_documents.py)
+data/processed/

@@ -43,7 +43,7 @@ BASE_FAILURE_RATE = {
 FAILURE_CODE_WEIGHTS = {
     "UPI": {
         "Z9": 0.28, "U30": 0.14, "ZM": 0.14, "ZA": 0.12, "U69": 0.09,
-        "U54": 0.07, "XH": 0.05, "U28": 0.05, "B3": 0.03, "U16": 0.02,
+        "U67": 0.07, "XH": 0.05, "U28": 0.05, "B3": 0.03, "U16": 0.02,
         "X6": 0.006, "ZI": 0.004,
     },
     "CARD": {
@@ -59,7 +59,7 @@ FAILURE_CODE_WEIGHTS = {
 # PENDING outcomes use timeout or technical codes, since a pending
 # transaction is one the scheme has not yet resolved.
 PENDING_CODES = {
-    "UPI": ["U69", "U54"],
+    "UPI": ["U69", "U67"],
     "CARD": ["91", "96"],
     "IMPS": ["91", "96"],
     "NEFT": ["N02"],

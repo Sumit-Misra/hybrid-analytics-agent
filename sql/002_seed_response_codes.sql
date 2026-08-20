@@ -30,19 +30,22 @@ INSERT INTO response_codes (rail, code, short_description, category, is_retriabl
 ('CARD', '96', 'System malfunction',                        'TECHNICAL',          TRUE),
 
 -- ----- UPI (NPCI) -----
-('UPI',  '00',  'Transaction successful',                   'SUCCESS',            FALSE),
-('UPI',  'B3',  'Transaction not permitted to account',     'ISSUER_DECLINE',     FALSE),
-('UPI',  'U16', 'Risk threshold exceeded',                  'RISK',               FALSE),
-('UPI',  'U28', 'Remitter CBS offline',                     'TECHNICAL',          TRUE),
-('UPI',  'U30', 'Debit has failed at remitter bank',        'TECHNICAL',          TRUE),
-('UPI',  'U54', 'Transaction timed out at remitter',        'TIMEOUT',            TRUE),
-('UPI',  'U69', 'Debit timeout, awaiting confirmation',     'TIMEOUT',            TRUE),
-('UPI',  'X6',  'Invalid merchant',                         'VALIDATION',         FALSE),
-('UPI',  'XH',  'Account does not exist',                   'VALIDATION',         FALSE),
-('UPI',  'Z9',  'Insufficient funds in account',            'INSUFFICIENT_FUNDS', TRUE),
-('UPI',  'ZA',  'Transaction declined by customer',         'ISSUER_DECLINE',     FALSE),
-('UPI',  'ZI',  'Suspected fraud, declined',                'RISK',               FALSE),
-('UPI',  'ZM',  'Invalid or incorrect MPIN',                'VALIDATION',         FALSE),
+-- Descriptions verified against the Axis Bank UPI response code reference.
+-- See data/sources/upi_seed_descriptions.json, enforced by
+-- tests/test_seed_matches_corpus.py.
+('UPI',  '00',  'Success',                                            'SUCCESS',            FALSE),
+('UPI',  'B3',  'Transaction not permitted to the account',           'ISSUER_DECLINE',     FALSE),
+('UPI',  'U16', 'Risk threshold exceeded',                            'RISK',               FALSE),
+('UPI',  'U28', 'PSP not available',                                  'TECHNICAL',          TRUE),
+('UPI',  'U30', 'Debit has been failed',                              'TECHNICAL',          TRUE),
+('UPI',  'U67', 'Debit timeout',                                      'TIMEOUT',            TRUE),
+('UPI',  'U69', 'Collect expired',                                    'TIMEOUT',            FALSE),
+('UPI',  'X6',  'Invalid merchant (acquirer)',                        'VALIDATION',         FALSE),
+('UPI',  'XH',  'Account does not exist (remitter)',                  'VALIDATION',         FALSE),
+('UPI',  'Z9',  'Insufficient funds in customer (remitter) account',  'INSUFFICIENT_FUNDS', TRUE),
+('UPI',  'ZA',  'Transaction declined',                               'ISSUER_DECLINE',     FALSE),
+('UPI',  'ZI',  'Suspected fraud, decline / transactions declined based on risk score by beneficiary', 'RISK', FALSE),
+('UPI',  'ZM',  'Invalid MPIN',                                       'VALIDATION',         FALSE),
 
 -- ----- IMPS (NFS/NPCI style) -----
 ('IMPS', '00',  'Transaction successful',                   'SUCCESS',            FALSE),

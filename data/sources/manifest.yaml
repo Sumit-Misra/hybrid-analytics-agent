@@ -1,0 +1,77 @@
+# Corpus manifest. Documents are gitignored; this file is committed so the
+# corpus can be rebuilt from a clean clone via scripts/fetch_sources.py.
+#
+# provenance:
+#   PUBLIC    - published by NPCI, RBI, a bank, or a payment processor
+#   SYNTHETIC - authored for this project, labelled as such everywhere
+#
+# URLs are best-effort. Regulator and bank sites reorganise often; if a
+# fetch fails, download the file manually into data/raw/ under the given
+# filename, or replace the URL with a working equivalent.
+
+documents:
+  - filename: npci_imps_response_codes.pdf
+    title: IMPS Updated Response Code List (Circular OC-78)
+    source_name: NPCI
+    source_url: https://www.npci.org.in/PDF/npci/imps/circular/2016/IMPS-I-OC-78-I-FY-16-17-I-Updated-Response-Code-list-for-IMPS.pdf
+    doc_type: CIRCULAR
+    provenance: PUBLIC
+    rails: [IMPS]
+    notes: Hosted directly by NPCI. Primary source for IMPS response codes.
+
+  - filename: upi_response_codes_axis.pdf
+    title: UPI Response Codes for Host-to-Host and API
+    source_name: Axis Bank
+    source_url: https://www.axis.bank.in/docs/default-source/default-document-library/sme/upi-response-codes.pdf?sfvrsn=42c4b903_1
+    doc_type: REFERENCE
+    provenance: PUBLIC
+    rails: [UPI]
+    notes: Member bank republication of the NPCI UPI response code list.
+
+  - filename: ebanx_iso8583_response_codes.html
+    title: ISO 8583 Response Codes
+    source_name: EBANX Developer Documentation
+    source_url: https://docs.ebanx.com/docs/pay-in/dev-tools/response-codes/iso8583-codes
+    doc_type: REFERENCE
+    provenance: PUBLIC
+    rails: [CARD]
+    notes: Processor documentation for ISO 8583 field 39 codes.
+
+  - filename: google_iso8583_response_codes.html
+    title: ISO 8583 Response Code Mappings
+    source_name: Google Pay Developer Documentation
+    source_url: https://developers.google.com/pay/korea-cards-v1/google-korea-cards-api/Response.Codes
+    doc_type: REFERENCE
+    provenance: PUBLIC
+    rails: [CARD]
+    notes: >
+      Includes an explicit description of code 91 as issuer unavailable or
+      switch inoperative, which the June 2026 planted incident references.
+
+  # --- Synthetic operational runbooks (committed, authored for this project) ---
+  # These live in data/synthetic/ rather than data/raw/ because they are
+  # written by hand and version-controlled, not fetched.
+
+  - filename: imps_operations_runbook.md
+    title: IMPS Failure Triage Runbook
+    source_name: Hybrid Analytics Agent (synthetic)
+    doc_type: REFERENCE
+    provenance: SYNTHETIC
+    rails: [IMPS]
+    notes: Authored. Fills the IMPS coverage gap left by the inaccessible NPCI circular.
+
+  - filename: neft_operations_runbook.md
+    title: NEFT Failure Triage Runbook
+    source_name: Hybrid Analytics Agent (synthetic)
+    doc_type: REFERENCE
+    provenance: SYNTHETIC
+    rails: [NEFT]
+    notes: Authored. N-prefixed codes are invented for this project and labelled as such.
+
+  - filename: rtgs_operations_runbook.md
+    title: RTGS Failure Triage Runbook
+    source_name: Hybrid Analytics Agent (synthetic)
+    doc_type: REFERENCE
+    provenance: SYNTHETIC
+    rails: [RTGS]
+    notes: Authored. R-prefixed codes are invented for this project and labelled as such.

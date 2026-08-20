@@ -1,0 +1,18 @@
+{
+  "_note": "UPI response code descriptions verified against the Axis Bank UPI response code reference in data/raw. 'description' is the wording used in the response_codes seed; 'source_text' preserves the document's own wording, including its typography. tests/test_seed_matches_corpus.py asserts the database agrees with this file.",
+  "codes": {
+    "00": {"description": "Success", "source_text": "Success"},
+    "B3": {"description": "Transaction not permitted to the account", "source_text": "Transaction Not Permitted To The Account"},
+    "U16": {"description": "Risk threshold exceeded", "source_text": "Risk Threshold Exceeded"},
+    "U28": {"description": "PSP not available", "source_text": "Psp Not Available"},
+    "U30": {"description": "Debit has been failed", "source_text": "Debit Has Been Failed"},
+    "U67": {"description": "Debit timeout", "source_text": "Debit Timeout"},
+    "U69": {"description": "Collect expired", "source_text": "Collect Expired"},
+    "X6": {"description": "Invalid merchant (acquirer)", "source_text": "Invalid Merchant (Acqurier)"},
+    "XH": {"description": "Account does not exist (remitter)", "source_text": "Account Does Not Exist (Remitter)"},
+    "Z9": {"description": "Insufficient funds in customer (remitter) account", "source_text": "Insufficient Funds In Customer (Remitter) Account"},
+    "ZA": {"description": "Transaction declined", "source_text": "Transaction Declined"},
+    "ZI": {"description": "Suspected fraud, decline / transactions declined based on risk score by beneficiary", "source_text": "Suspected Fraud, Decline / Transactions Declined Based On Risk Score By Beneficiary"},
+    "ZM": {"description": "Invalid MPIN", "source_text": "Invalid Mpin"}
+  }
+}
