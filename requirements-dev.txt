@@ -1,0 +1,9 @@
+-r requirements.txt
+
+pytest>=8.3
+ruff>=0.9
+
+# Ragas is the highest-risk dependency on a brand-new interpreter.
+# It is only needed in Session 8. If it fails to install, comment it
+# out and keep going.
+ragas>=0.2

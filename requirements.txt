@@ -1,0 +1,30 @@
+# --- Database layer ---
+# psycopg3 (not psycopg2): required by langchain-postgres, and it ships
+# prebuilt wheels for current CPython, including 3.14.
+psycopg[binary]>=3.2
+SQLAlchemy>=2.0
+pgvector>=0.3.6
+python-dotenv>=1.0
+
+# --- LLM / agent layer ---
+openai>=1.60
+tiktoken>=0.9
+langchain>=0.3
+langchain-core>=0.3
+langchain-openai>=0.3
+langchain-text-splitters>=0.3
+langchain-postgres>=0.0.13
+langgraph>=0.3
+
+# --- API layer ---
+# Plain uvicorn, NOT uvicorn[standard]: the extra pulls compiled
+# uvloop/httptools, which lag on new CPython releases.
+fastapi>=0.115
+uvicorn>=0.34
+pydantic>=2.10
+pydantic-settings>=2.7
+
+# --- Synthetic data generation ---
+pandas>=2.2
+numpy>=2.1
+Faker>=30.0
