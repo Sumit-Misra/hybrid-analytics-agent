@@ -150,6 +150,11 @@ def _caveats(state: AgentState) -> list[str]:
             "The initial routing was corrected during processing; see the "
             "decision trail."
         )
+    if state.get("sql_regenerations", 0):
+        caveats.append(
+            "The first generated query failed and was rewritten before it "
+            "succeeded; see the decision trail."
+        )
     # rag_caveat may already contain the synthetic disclosure, appended by
     # the RAG path. Deduplicate while preserving order.
     return list(dict.fromkeys(c for c in caveats if c))

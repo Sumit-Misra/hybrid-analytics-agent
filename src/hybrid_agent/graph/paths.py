@@ -140,8 +140,24 @@ def rag_node(state: AgentState) -> dict:
     return _run_rag(state["question"], "rag")
 
 
+# A question asking which code is worst has one subject, however many
+# rows the query happens to return. Conditioning on several turns a
+# focused documentation lookup into an incoherent multi-subject one.
+SUPERLATIVE_MARKERS = (
+    "most", "highest", "worst", "biggest", "largest", "top",
+    "spiked", "greatest", "maximum", "peak",
+)
+MAX_CODES_WITHOUT_SUPERLATIVE = 2
+
+
 def _codes_from_sql_result(state: AgentState) -> list[str]:
-    """Pull (rail, code) pairs out of whatever the SQL leg returned."""
+    """Pull (rail, code) pairs out of whatever the SQL leg returned.
+
+    How many to take depends on the question, not on the row count. The
+    generated query's LIMIT is non-deterministic -- the same question has
+    produced both LIMIT 1 and LIMIT 10 -- so keying off row count makes
+    retrieval quality vary run to run for no good reason.
+    """
     columns = [c.lower() for c in (state.get("sql_columns") or [])]
     rows = state.get("sql_rows") or []
     if not rows or "response_code" not in columns:
@@ -150,8 +166,12 @@ def _codes_from_sql_result(state: AgentState) -> list[str]:
     code_index = columns.index("response_code")
     rail_index = columns.index("rail") if "rail" in columns else None
 
+    question = (state.get("question") or "").lower()
+    is_superlative = any(marker in question for marker in SUPERLATIVE_MARKERS)
+    take = 1 if is_superlative else MAX_CODES_WITHOUT_SUPERLATIVE
+
     found: list[str] = []
-    for row in rows[:3]:
+    for row in rows[:take]:
         code = row[code_index]
         if code is None:
             continue

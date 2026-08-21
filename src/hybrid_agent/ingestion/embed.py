@@ -7,6 +7,7 @@ benefit.
 
 from __future__ import annotations
 
+import logging
 import time
 
 import tiktoken
@@ -16,6 +17,8 @@ from hybrid_agent.config import get_settings
 
 BATCH_SIZE = 100
 MAX_RETRIES = 4
+
+logger = logging.getLogger(__name__)
 
 _encoding = tiktoken.get_encoding("cl100k_base")
 
@@ -52,6 +55,8 @@ def embed_texts(texts: list[str]) -> tuple[list[list[float]], int]:
         vectors.extend(item.embedding for item in ordered)
         total_tokens += response.usage.total_tokens
 
-        print(f"  embedded {start + len(batch)}/{len(texts)}")
+        # Logged rather than printed: this runs inside the API server
+        # too, where print bypasses the log formatter.
+        logger.debug("embedded %d/%d", start + len(batch), len(texts))
 
     return vectors, total_tokens
