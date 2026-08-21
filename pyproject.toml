@@ -24,3 +24,7 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "llm: hits the OpenAI API. Costs money and is non-deterministic even at temperature 0, so it is excluded from the default run. Use -m llm to run these.",
+]
+addopts = "-m 'not llm'"
