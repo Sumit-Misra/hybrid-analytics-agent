@@ -26,6 +26,14 @@ from hybrid_agent.rag_path.retrieve import (
     retrieve,
 )
 
+# Appended to the caveat whenever a cited chunk is SYNTHETIC. A module
+# constant so tests assert on the behaviour rather than on wording, and
+# the two cannot drift apart.
+SYNTHETIC_DISCLOSURE = (
+    "Part of this answer draws on an operational runbook authored for this "
+    "project, not a published scheme specification."
+)
+
 
 class GroundedAnswer(BaseModel):
     grounded: bool = Field(
@@ -160,12 +168,12 @@ def answer_question(question: str, top_k: int = DEFAULT_TOP_K) -> RagResult:
     # a runbook authored for this project must never read as a published
     # scheme specification.
     caveat = generated.caveat
-    if used_synthetic and "synthetic" not in caveat.lower():
-        disclosure = (
-            "Part of this answer draws on an operational runbook authored "
-            "for this project, not a published scheme specification."
+    if used_synthetic and SYNTHETIC_DISCLOSURE not in caveat:
+        caveat = (
+            f"{caveat} {SYNTHETIC_DISCLOSURE}".strip()
+            if caveat
+            else SYNTHETIC_DISCLOSURE
         )
-        caveat = f"{caveat} {disclosure}".strip() if caveat else disclosure
 
     return RagResult(
         grounded=generated.grounded,

@@ -70,13 +70,32 @@ class TestGroundedAnswers:
         assert not result.invalid_citations
 
     def test_synthetic_sources_are_always_disclosed(self):
-        """Enforced in code, not left to the model."""
-        from hybrid_agent.rag_path.answer import answer_question
+        """Enforced in code, not left to the model.
+
+        Asserts that a disclosure is present, not that it uses particular
+        wording: the caveat is user-facing prose and may be rephrased.
+        """
+        from hybrid_agent.rag_path.answer import (
+            SYNTHETIC_DISCLOSURE,
+            answer_question,
+        )
 
         result = answer_question("What should I do when IMPS returns 91?")
         assert result.grounded
         assert result.used_synthetic
-        assert "synthetic" in result.caveat.lower()
+        assert SYNTHETIC_DISCLOSURE in result.caveat
+
+    def test_public_only_answers_carry_no_synthetic_disclosure(self):
+        """The disclosure must not be attached indiscriminately."""
+        from hybrid_agent.rag_path.answer import (
+            SYNTHETIC_DISCLOSURE,
+            answer_question,
+        )
+
+        result = answer_question("What does UPI response code U30 mean?")
+        assert result.grounded
+        assert not result.used_synthetic
+        assert SYNTHETIC_DISCLOSURE not in result.caveat
 
     def test_ambiguous_code_covers_both_rails(self):
         from hybrid_agent.rag_path.answer import answer_question
