@@ -1,0 +1,121 @@
+name: Evaluation
+
+# The expensive tier: LLM-backed tests and the golden set.
+#
+# Not on push. These call a model, cost money, and can change result
+# without any code change. Gating merges on them would mean a red build
+# whenever a classifier changes its mind, which teaches people to ignore
+# the build.
+#
+# Ragas is not here at all. It needs a separate environment with a
+# conflicting langchain-community pin (see requirements-eval.txt), and it
+# produces informational scores. A build failing because a judge model
+# returned 0.66 instead of 0.71 is the anti-pattern this split avoids.
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Weekly, Monday 06:00 UTC. Catches drift from model updates.
+    - cron: "0 6 * * 1"
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    # Without a key the run would fail for a reason unrelated to the code.
+    if: github.repository_owner != ''
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: haa_app
+          POSTGRES_PASSWORD: haa_local_pw
+          POSTGRES_DB: hybrid_analytics
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U haa_app -d hybrid_analytics"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+          pip install -e .
+
+      - name: Initialise database
+        env:
+          PGPASSWORD: haa_local_pw
+        run: |
+          psql -h localhost -p 5433 -U haa_app -d hybrid_analytics \
+            -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE EXTENSION IF NOT EXISTS vector;
+          CREATE ROLE haa_readonly WITH LOGIN PASSWORD 'haa_readonly_pw';
+          GRANT CONNECT ON DATABASE hybrid_analytics TO haa_readonly;
+          GRANT USAGE ON SCHEMA public TO haa_readonly;
+          GRANT SELECT ON ALL TABLES IN SCHEMA public TO haa_readonly;
+          ALTER DEFAULT PRIVILEGES FOR ROLE haa_app IN SCHEMA public
+              GRANT SELECT ON TABLES TO haa_readonly;
+          ALTER ROLE haa_readonly SET default_transaction_read_only = on;
+          ALTER ROLE haa_readonly SET statement_timeout = '15s';
+          SQL
+
+      - name: Write environment file
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          cp .env.example .env
+          sed -i "s|^OPENAI_API_KEY=.*|OPENAI_API_KEY=${OPENAI_API_KEY}|" .env
+
+      - name: Apply schema and seed data
+        run: |
+          for file in sql/001_schema.sql sql/002_seed_response_codes.sql \
+                      sql/003_provenance.sql sql/005_code_card_flag.sql \
+                      sql/006_more_comments.sql; do
+            PGPASSWORD=haa_local_pw psql -h localhost -p 5433 -U haa_app \
+              -d hybrid_analytics -v ON_ERROR_STOP=1 -f "$file"
+          done
+
+      - name: Load transactions
+        run: |
+          python scripts/generate_transactions.py
+          python scripts/load_transactions.py
+
+      # The corpus is rebuilt from the manifest rather than committed.
+      # Fetches can fail: two NPCI URLs return 403 to non-browser clients.
+      # continue-on-error because a missing public document should not
+      # fail the run; the coverage check reports what actually landed.
+      - name: Fetch the document corpus
+        continue-on-error: true
+        run: python scripts/fetch_sources.py
+
+      - name: Extract and ingest documents
+        run: |
+          python scripts/extract_documents.py
+          python scripts/check_corpus_coverage.py | tail -8
+          python scripts/ingest_documents.py
+          PGPASSWORD=haa_local_pw psql -h localhost -p 5433 -U haa_app \
+            -d hybrid_analytics -v ON_ERROR_STOP=1 -f sql/004_vector_index.sql
+
+      - name: Run LLM-backed tests
+        run: pytest -m llm -v
+
+      - name: Run the golden set
+        run: python eval/run_golden.py
+
+      - name: Publish results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evaluation-results
+          path: eval/results/
+          retention-days: 30

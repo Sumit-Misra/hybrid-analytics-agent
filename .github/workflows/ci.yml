@@ -1,0 +1,111 @@
+name: CI
+
+# Three tiers, split by cost and determinism.
+#
+# This workflow runs only the deterministic tier: lint plus the tests that
+# need no model calls. It is free, takes about a minute, and its result
+# depends solely on the code.
+#
+# LLM-backed tests and the golden set run in evaluation.yml, on demand or
+# weekly. They cost money and depend on model behaviour that can shift
+# without any code change. A pipeline that turns red because a classifier
+# changed its mind teaches people to ignore the pipeline, which is worse
+# than having no pipeline.
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        # Same image as docker-compose.yml, so CI and local agree.
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: haa_app
+          POSTGRES_PASSWORD: haa_local_pw
+          POSTGRES_DB: hybrid_analytics
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U haa_app -d hybrid_analytics"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+          pip install -e .
+
+      - name: Lint
+        run: ruff check .
+
+      # The service container runs the base image without the init script
+      # that docker-compose mounts, so the extension and the read-only
+      # role are created here instead.
+      - name: Initialise database
+        env:
+          PGPASSWORD: haa_local_pw
+        run: |
+          psql -h localhost -p 5433 -U haa_app -d hybrid_analytics \
+            -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE EXTENSION IF NOT EXISTS vector;
+          CREATE ROLE haa_readonly WITH LOGIN PASSWORD 'haa_readonly_pw';
+          GRANT CONNECT ON DATABASE hybrid_analytics TO haa_readonly;
+          GRANT USAGE ON SCHEMA public TO haa_readonly;
+          GRANT SELECT ON ALL TABLES IN SCHEMA public TO haa_readonly;
+          ALTER DEFAULT PRIVILEGES FOR ROLE haa_app IN SCHEMA public
+              GRANT SELECT ON TABLES TO haa_readonly;
+          ALTER ROLE haa_readonly SET default_transaction_read_only = on;
+          ALTER ROLE haa_readonly SET statement_timeout = '15s';
+          SQL
+
+      - name: Write environment file
+        run: |
+          cp .env.example .env
+          echo "OPENAI_API_KEY=not-needed-for-deterministic-tests" >> .env
+
+      - name: Apply schema and seed data
+        run: |
+          for file in sql/001_schema.sql sql/002_seed_response_codes.sql \
+                      sql/003_provenance.sql sql/005_code_card_flag.sql \
+                      sql/006_more_comments.sql; do
+            PGPASSWORD=haa_local_pw psql -h localhost -p 5433 -U haa_app \
+              -d hybrid_analytics -v ON_ERROR_STOP=1 -f "$file"
+          done
+
+      - name: Generate and load transactions
+        run: |
+          python scripts/generate_transactions.py
+          python scripts/load_transactions.py
+
+      - name: Run deterministic tests
+        run: pytest -q
+
+      - name: Verify data matches committed ground truth
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          before = json.loads(open("eval/planted_anomalies.json").read())
+          subprocess.run(["python", "scripts/generate_transactions.py"], check=True)
+          after = json.loads(open("eval/planted_anomalies.json").read())
+          assert before == after, (
+              "regenerating produced different ground truth; the data "
+              "pipeline is no longer deterministic"
+          )
+          print("ground truth is reproducible")
+          PY
