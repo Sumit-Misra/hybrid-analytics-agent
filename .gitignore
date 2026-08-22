@@ -31,3 +31,6 @@ eval/results/
 
 # Extracted text (regenerated from data/raw by scripts/extract_documents.py)
 data/processed/
+
+# Separate evaluation environment (see requirements-eval.txt)
+.venv-eval/

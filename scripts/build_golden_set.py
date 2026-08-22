@@ -119,6 +119,10 @@ def main() -> None:
         # --- RAG route ---
         {
             "id": "rag-01",
+            "reference": (
+                "UPI response code U30 means the debit has failed at the remitter bank. The "
+                "transaction is rejected and may be reinitiated with the same CRN."
+            ),
             "question": "What does UPI response code U30 mean?",
             "expected_route": "RAG",
             "must_contain": ["debit"],
@@ -128,6 +132,10 @@ def main() -> None:
         },
         {
             "id": "rag-02",
+            "reference": (
+                "UPI response code Z9 means there were insufficient funds in the customer or "
+                "remitter account. It is retriable once funds are available."
+            ),
             "question": "What does UPI response code Z9 mean?",
             "expected_route": "RAG",
             "must_contain": ["insufficient"],
@@ -136,6 +144,11 @@ def main() -> None:
         },
         {
             "id": "rag-03",
+            "reference": (
+                "IMPS response code 91 means the beneficiary bank is not available. It is an "
+                "infrastructure fault at the destination institution. Back off and retry after "
+                "several minutes rather than retrying immediately."
+            ),
             "question": "What should I do when IMPS returns code 91?",
             "expected_route": "RAG",
             "must_contain": ["retry"],
@@ -145,6 +158,10 @@ def main() -> None:
         },
         {
             "id": "rag-04",
+            "reference": (
+                "Card response code 51 means insufficient funds in the cardholder account. It "
+                "is a customer-side outcome and is retriable."
+            ),
             "question": "What does card response code 51 mean?",
             "expected_route": "RAG",
             "must_contain": ["insufficient"],
@@ -153,6 +170,10 @@ def main() -> None:
         },
         {
             "id": "rag-05",
+            "reference": (
+                "Response code 91 differs by rail. On cards it means the issuer or switch is "
+                "inoperative. On IMPS it means the beneficiary bank is not available."
+            ),
             "question": "What does response code 91 mean?",
             "expected_route": "RAG",
             "must_contain": ["issuer", "beneficiary"],
@@ -162,6 +183,10 @@ def main() -> None:
         },
         {
             "id": "rag-06",
+            "reference": (
+                "NEFT code N02 means the instruction missed its batch cutoff and was deferred "
+                "to the next settlement window. It generally resolves without intervention."
+            ),
             "question": "How should I triage NEFT batch cutoff failures?",
             "expected_route": "RAG",
             "must_contain": ["cutoff"],
@@ -173,6 +198,10 @@ def main() -> None:
         # --- HYBRID route ---
         {
             "id": "hyb-01",
+            "reference": (
+                "UPI response code U30 spiked last month, rising from 111 to 399 failures, an "
+                "increase of 288. U30 means the debit failed at the remitter bank."
+            ),
             "question": "Which failure code spiked most last month and what causes it?",
             "expected_route": "HYBRID",
             "must_contain": [
@@ -185,6 +214,10 @@ def main() -> None:
         },
         {
             "id": "hyb-02",
+            "reference": (
+                "Card response code 91 drove the June 2026 rise, increasing from 20 to 169 "
+                "failures. Code 91 means the issuer or switch was inoperative."
+            ),
             "question": (
                 "Card failures rose in June 2026. Which code drove it and "
                 "what does it mean?"
@@ -206,6 +239,10 @@ def main() -> None:
         },
         {
             "id": "hyb-03",
+            "reference": (
+                "Around two thirds of UPI failures carry retriable response codes, chiefly "
+                "insufficient funds and technical failures at the remitter bank."
+            ),
             "question": "What percentage of UPI failures are retriable and why?",
             "expected_route": "HYBRID",
             "must_contain": [],
@@ -235,6 +272,10 @@ def main() -> None:
         # --- Known weaknesses, included deliberately ---
         {
             "id": "weak-01",
+            "reference": (
+                "A UPI debit failing at the remitter bank corresponds to response code U30, "
+                "which means the debit has been failed and the transaction was rejected."
+            ),
             "question": "Why did the UPI debit fail at the remitter bank?",
             "expected_route": "RAG",
             "must_contain": ["U30"],

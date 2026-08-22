@@ -1,0 +1,21 @@
+# Evaluation-only dependencies, installed in a SEPARATE environment.
+#
+# Ragas requires a langchain-community release that predates the removal
+# of langchain_community.chat_models.vertexai. The application runs on
+# LangChain 1.x with a newer langchain-community, so the two cannot share
+# a dependency tree.
+#
+# Rather than downgrade the application to suit its evaluator, evaluation
+# runs against the exported artifact eval/results/ragas_input.json and
+# never imports the application. A side benefit: the evaluator cannot
+# perturb what it is measuring.
+#
+# Setup:
+#   python3.14 -m venv .venv-eval
+#   .venv-eval/bin/pip install -r requirements-eval.txt
+#   .venv-eval/bin/python eval/run_ragas.py
+
+ragas>=0.4.3
+langchain-community<0.4
+langchain-openai>=0.3
+python-dotenv>=1.0
