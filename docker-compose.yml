@@ -23,5 +23,46 @@ services:
       retries: 10
       start_period: 10s
 
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: haa-api
+    restart: unless-stopped
+    environment:
+      # Inside the compose network the database is reachable by service
+      # name on its internal port, not the host mapping.
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      READONLY_DATABASE_URL: postgresql+psycopg://haa_readonly:${READONLY_POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_CHAT_MODEL: ${OPENAI_CHAT_MODEL}
+      OPENAI_EMBEDDING_MODEL: ${OPENAI_EMBEDDING_MODEL}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./web
+      args:
+        # A build arg, not an environment variable: NEXT_PUBLIC_ values
+        # are inlined into the client bundle at build time and cannot be
+        # changed at runtime. It points at localhost because the browser
+        # resolves it, not the container.
+        NEXT_PUBLIC_API_BASE: http://localhost:8000
+    container_name: haa-web
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
 volumes:
   haa_pgdata:

@@ -13,7 +13,8 @@ import time
 import uuid
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, StreamingResponse
 
 from hybrid_agent.api.logging_config import (
     configure_logging,
@@ -41,6 +42,23 @@ app = FastAPI(
         "path that reconciles both."
     ),
     version="0.1.0",
+)
+
+
+# The frontend runs on a different port, which the browser treats as a
+# different origin. Origins are listed explicitly rather than using "*":
+# a wildcard would be wrong the moment this is deployed anywhere real,
+# and getting into the habit costs nothing here.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ],
+    allow_credentials=True,
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
+    expose_headers=["x-request-id"],
 )
 
 
@@ -169,4 +187,30 @@ def ask_endpoint(payload: AskRequest) -> AskResponse:
             else []
         ),
         elapsed_ms=elapsed_ms,
+    )
+
+
+@app.post("/ask/stream")
+def ask_stream_endpoint(payload: AskRequest) -> StreamingResponse:
+    """Same question, same graph, streamed stage by stage.
+
+    A separate endpoint rather than a flag on /ask: the response is a byte
+    stream rather than JSON, and /ask has a contract that existing tests
+    depend on.
+    """
+    from hybrid_agent.api.streaming import stream_answer
+
+    request_id = request_id_var.get()
+    log_event(logger, "stream_received", question_length=len(payload.question))
+
+    return StreamingResponse(
+        stream_answer(payload.question, request_id, payload.include_rows),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            # Tells nginx and similar proxies not to buffer the stream,
+            # which would defeat the point by delivering it all at once.
+            "X-Accel-Buffering": "no",
+        },
     )

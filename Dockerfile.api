@@ -1,0 +1,32 @@
+# The FastAPI service.
+#
+# Data is not baked in: Postgres holds it in a named volume and the
+# loading scripts stay separate. Baking 250k rows into an image would
+# make it large and require a rebuild to change the data.
+
+FROM python:3.13-slim
+
+WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends postgresql-client \
+    && rm -rf /var/lib/apt/lists/*
+
+# Requirements first, so a source change does not invalidate the
+# dependency layer.
+COPY requirements.txt pyproject.toml ./
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir -r requirements.txt
+
+COPY src/ ./src/
+COPY sql/ ./sql/
+COPY scripts/ ./scripts/
+COPY data/synthetic/ ./data/synthetic/
+COPY data/sources/ ./data/sources/
+COPY eval/ ./eval/
+
+RUN pip install --no-cache-dir -e .
+
+EXPOSE 8000
+
+CMD ["uvicorn", "hybrid_agent.api.main:app", "--host", "0.0.0.0", "--port", "8000"]

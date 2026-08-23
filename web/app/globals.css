@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+/* Pinned to a light theme.
+ *
+ * The scaffold switched on prefers-color-scheme, which meant the page
+ * background followed the OS while every component used explicit light
+ * colours -- unreadable on a machine set to dark mode.
+ *
+ * Supporting both themes would mean a dark: variant on every component
+ * for no benefit here: this UI exists to be demonstrated and recorded,
+ * where a single predictable palette is worth more than theme support. */
+
+@theme inline {
+  --color-background: #f8fafc;
+  --color-foreground: #0f172a;
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
